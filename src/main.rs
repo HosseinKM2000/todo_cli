@@ -66,6 +66,7 @@ fn handle_command(cmd: &str, tasks: &mut Vec<Task>) {
         "todo" => update_status(tasks, parts, Status::Todo),
         "cancel" => update_status(tasks, parts, Status::Canceled),
         "delete" => delete_task(tasks, parts),
+        "edit" => edit_task(tasks,parts),
 
         _ => println!("Unknown command!"),
     }
@@ -144,5 +145,27 @@ fn delete_task(tasks: &mut Vec<Task>, parts: Vec<&str>) {
         }
     } else {
         println!("Usage: delete <id>.")
+    }
+}
+
+fn edit_task(tasks: &mut Vec<Task>, parts: Vec<&str>) {
+    if parts.len() < 3 {
+        println!("Usage: edit <id> <new title>");
+        return;
+    }
+
+    match parts[1].parse::<usize>() {
+        Ok(id) => {
+            let new_title = parts[2..].join(" ");
+
+            match tasks.iter_mut().find(|t| t.id == id) {
+                Some(task) => {
+                    task.title = new_title;
+                    print!("Task updated.");
+                }
+                None => println!("Task not found."),
+            }
+        }
+        Err(_) => println!("Invalid id.")
     }
 }
